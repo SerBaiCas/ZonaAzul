@@ -1,6 +1,12 @@
 void main() {
     //Variables para opción
     int opcion = 0;
+    final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
+    TRAMO5_SEGUNDOS = 7200;
+    final double TRAMO1_RESIDENTES = 0.10, TRAMO2_RESIDENTES = 0.20, TRAMO3_RESIDENTES = 0.40, TRAMO4_RESIDENTES = 0.60,
+    TRAMO5_RESIDENTES = 0.80;
+    final double TRAMO1_NORESIDENTES = 0.25, TRAMO2_NORESIDENTES = 0.45, TRAMO3_NORESIDENTES = 0.85,
+    TRAMO4_NORESIDENTES = 1.25, TRAMO5_NORESIDENTES = 1.70;
 
     do {
         //Esto muestra el menú y cada una de sus opciones
