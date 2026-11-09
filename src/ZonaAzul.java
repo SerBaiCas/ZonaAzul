@@ -46,19 +46,31 @@ void main() {
                 int residente;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
-                residente = Integer.parseInt(IO.readln("""
+                do {
+                    residente = Integer.parseInt(IO.readln("""
                         ¿Es usted residente?
                             1. Si, soy residente
                             2. No, no soy residente
                         Escoja una opción para continuar:
                         """));
-                importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
+                } while (residente != 1 && residente != 2);
                 //Ternarios que comparan para darle valor a precioTramo para usar en el if
-                precioTramo1 = (residente == 1 ? TRAMO1_RESIDENTES : TRAMO1_NO_RESIDENTES );
-                precioTramo2 = (residente == 1 ? TRAMO2_RESIDENTES : TRAMO2_NO_RESIDENTES );
-                precioTramo3 = (residente == 1 ? TRAMO3_RESIDENTES : TRAMO3_NO_RESIDENTES );
-                precioTramo4 = (residente == 1 ? TRAMO4_RESIDENTES : TRAMO4_NO_RESIDENTES );
-                precioTramo5 = (residente == 1 ? TRAMO5_RESIDENTES : TRAMO5_NO_RESIDENTES );
+                if (residente == 1) {
+                    precioTramo1 = TRAMO1_RESIDENTES;
+                    precioTramo2 = TRAMO2_RESIDENTES;
+                    precioTramo3 = TRAMO3_RESIDENTES;
+                    precioTramo4 = TRAMO4_RESIDENTES;
+                    precioTramo5 = TRAMO5_RESIDENTES;
+                    IO.println();
+                } else {
+                    precioTramo1 = TRAMO1_NO_RESIDENTES;
+                    precioTramo2 = TRAMO2_NO_RESIDENTES;
+                    precioTramo3 = TRAMO3_NO_RESIDENTES;
+                    precioTramo4 = TRAMO4_NO_RESIDENTES;
+                    precioTramo5 = TRAMO5_NO_RESIDENTES;
+                }
+                importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
+
                 IO.println("Usted ha introducido: %.2f €".formatted(importe));
                 // if/else-if/else para eleccion de tramos de tiempo basados en el importe introducido
                 //broder que lio xd
