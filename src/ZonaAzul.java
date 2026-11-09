@@ -1,12 +1,33 @@
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 void main() {
+
     //Variables tanto para opcion como constantes para precios y tiempo
-    int opcion = 0;
+    int opcion, op4;
+    String usuarioAdmin, claveTeclado;
+    final String CLAVE_ADMIN = "1234";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
     TRAMO5_SEGUNDOS = 7200;
     final double TRAMO1_RESIDENTES = 0.10, TRAMO2_RESIDENTES = 0.20, TRAMO3_RESIDENTES = 0.40, TRAMO4_RESIDENTES = 0.60,
     TRAMO5_RESIDENTES = 0.80;
-    final double TRAMO1_NORESIDENTES = 0.25, TRAMO2_NORESIDENTES = 0.45, TRAMO3_NORESIDENTES = 0.85,
-    TRAMO4_NORESIDENTES = 1.25, TRAMO5_NORESIDENTES = 1.70;
+    final double TRAMO1_NO_RESIDENTES = 0.25, TRAMO2_NO_RESIDENTES = 0.45, TRAMO3_NO_RESIDENTES = 0.85,
+    TRAMO4_NO_RESIDENTES = 1.25, TRAMO5_NO_RESIDENTES = 1.70;
+
+    IO.println("""
+             ________  _   _    _         _     ______   _ _    \s
+            |__  / _ \\| \\ | |  / \\       / \\   |__  / | | | |   \s
+              / / | | |  \\| | / _ \\     / _ \\    / /| | | | |   \s
+             / /| |_| | |\\  |/ ___ \\   / ___ \\  / /_| |_| | |___\s
+            /____\\___/|_|_\\_/_/_  \\_\\_/_/___\\_\\/____|\\___/|_____|
+                    |  \\/  |  / \\  |  _ \\_   _/ _ \\/ ___|       \s
+                    | |\\/| | / _ \\ | |_) || || | | \\___ \\       \s
+                    | |  | |/ ___ \\|  _ < | || |_| |___) |      \s
+                    |_|  |_/_/   \\_\\_| \\_\\|_| \\___/|____/       \s
+            """);
+    IO.readln("Pulse enter para continuar...");
+    for (int i = 0; i < 100; i++) {
+        IO.println();
+    }
 
     do {
         //Esto muestra el menú y cada una de sus opciones
@@ -16,32 +37,28 @@ void main() {
                      2.1. Por exceder el tiempo permitido
                      2.2. Por carecer de ticket
                 3. Consultar fecha y hora actual, tarifas y horarios
-                4. Menú de administrador
-                     4.1. Dinero ingresado en tickets y tickets generados
-                     4.2. Dinero ingresado por multas y multas anuladas
-                     4.3. Apagar el software""");
+                4. Menú de administrador""");
         opcion = Integer.parseInt(IO.readln("Indique a qué menú quiere entrar: "));
         //Aquí va el switch con el que nos movemos por el menú
         switch (opcion) {
-            case 0 -> IO.println("Saliendo...");
-            case 1 ->{
-                IO.println("Ha elegido obtener un ticket");
+            case 1:
                 //Variables para dar un valor a los tramos y compararlos en switch para dar tramo de tiempo
                 int residente;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
-                //Aquí preguntamos si es residente o no, para despues con un ternario tener claro que precio dar
+                //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
                 residente = Integer.parseInt(IO.readln("""
                         ¿Es usted residente?
                             1. Si, soy residente
-                            2. No, no soy residente 
-                        Escoja una opción para continuar:  """));
+                            2. No, no soy residente
+                        Escoja una opción para continuar:
+                        """));
                 importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
                 //Ternarios que comparan para darle valor a precioTramo para usar en el if
-                precioTramo1 = (1 == residente ? TRAMO1_RESIDENTES : TRAMO1_NORESIDENTES );
-                precioTramo2 = (1 == residente ? TRAMO2_RESIDENTES : TRAMO2_NORESIDENTES );
-                precioTramo3 = (1 == residente ? TRAMO3_RESIDENTES : TRAMO3_NORESIDENTES );
-                precioTramo4 = (1 == residente ? TRAMO4_RESIDENTES : TRAMO4_NORESIDENTES );
-                precioTramo5 = (1 == residente ? TRAMO5_RESIDENTES : TRAMO5_NORESIDENTES );
+                precioTramo1 = (residente == 1 ? TRAMO1_RESIDENTES : TRAMO1_NO_RESIDENTES );
+                precioTramo2 = (residente == 1 ? TRAMO2_RESIDENTES : TRAMO2_NO_RESIDENTES );
+                precioTramo3 = (residente == 1 ? TRAMO3_RESIDENTES : TRAMO3_NO_RESIDENTES );
+                precioTramo4 = (residente == 1 ? TRAMO4_RESIDENTES : TRAMO4_NO_RESIDENTES );
+                precioTramo5 = (residente == 1 ? TRAMO5_RESIDENTES : TRAMO5_NO_RESIDENTES );
                 IO.println("Usted ha introducido: %.2f €".formatted(importe));
                 // if/else-if/else para eleccion de tramos de tiempo basados en el importe introducido
                 //broder que lio xd
@@ -56,13 +73,62 @@ void main() {
                 } else if (importe >= precioTramo1) {
                     IO.println("Su tramo de tiempo es el número 1");
                 } else IO.println("Importe insuficiente");
-            }
-            case 2 -> IO.println("Has elegido anular una multa");
-            case 3 -> IO.println("Has elegido consultar fecha y hora actual, tarifa y horarios");
-            case 4 -> IO.println("Has elegido entrar en el menú del administrador");
-            default -> IO.println("Opcion no permitida");
+            case 2:
+                IO.println("Has elegido anular una multa");
+            case 3:
+                LocalDateTime ahora = LocalDateTime.now();
+                LocalDateTime fin = ahora.plusMinutes(89).plusSeconds(12);   // tramo de 01:29:12
+                int hora = ahora.getHour();
+                int diaSemana = ahora.getDayOfWeek().getValue();   // 1 = lunes … 7 = domingo
+                long minutosQueQuedan = ChronoUnit.MINUTES.between(ahora, fin);
+
+                IO.println("Fecha actual: %d".formatted(diaSemana));
+                IO.println("Hora actual: %d".formatted(hora));
+                IO.println("""
+                        Tarifa:
+                        Duración	No residentes	Residentes
+                        00:15:00	0,25 €	        0,10 €
+                        00:29:50	0,45 €	        0,20 €
+                        00:59:31	0,85 €	        0,40 €
+                        01:29:12	1,25 €	        0,60 €
+                        02:00:00	1,70 €	        0,80 €
+                        """);
+
+            case 4:
+                // Menú de admin
+                IO.println();
+                do {
+                    // Pedimos usuario y contraseña
+                    usuarioAdmin = IO.readln("Introduzca el usuario: ");
+                    claveTeclado = IO.readln("Introduzca la contraseña: ");
+                } while (!usuarioAdmin.equals("admin") || !claveTeclado.equals(CLAVE_ADMIN));
+
+                // Bucle para limpiar 100 espacios
+                for (int i = 0; i < 100; i++) {
+                    IO.println();
+                }
+                // Submenú de opciones de admin
+                IO.println("""
+                        1. Dinero ingresado en tickets y tickets generados
+                        2. Dinero ingresado por multas y multas anuladas
+                        3. Apagar el software
+                        """);
+                op4 = Integer.parseInt(IO.readln("Introduzca una opción: "));
+                // Dinero ingresado en tickets y tickets generados
+                if (op4 == 1) {
+                }
+                // Dinero ingresado por multas y multas anuladas
+                if (op4 == 1) {
+                }
+                // Salir del programa
+                if (op4 == 3) {
+                    return;
+                }
+
+            default:
+                IO.println("Opción no permitida");
         }
 
 
-    }while(opcion!=0);
+    } while(opcion != 0);
 }
