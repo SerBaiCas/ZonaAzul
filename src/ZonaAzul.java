@@ -12,6 +12,7 @@ void main() {
     TRAMO5_RESIDENTES = 0.80;
     final double TRAMO1_NO_RESIDENTES = 0.25, TRAMO2_NO_RESIDENTES = 0.45, TRAMO3_NO_RESIDENTES = 0.85,
     TRAMO4_NO_RESIDENTES = 1.25, TRAMO5_NO_RESIDENTES = 1.70;
+    boolean apagar = false;
 
     IO.println("""
              ________  _   _    _         _     ______   _ _    \s
@@ -41,9 +42,9 @@ void main() {
         opcion = Integer.parseInt(IO.readln("Indique a qué menú quiere entrar: "));
         //Aquí va el switch con el que nos movemos por el menú
         switch (opcion) {
-            case 1:
+            case 1 ->{
                 //Variables para dar un valor a los tramos y compararlos en switch para dar tramo de tiempo
-                int residente;
+                int residente, segundosTicket;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
                 do {
@@ -73,21 +74,30 @@ void main() {
 
                 IO.println("Usted ha introducido: %.2f €".formatted(importe));
                 // if/else-if/else para eleccion de tramos de tiempo basados en el importe introducido
-                //broder que lio xd
                 if (importe >= precioTramo5) {
                     IO.println("Su tramo de tiempo es el número 5");
+                    segundosTicket = TRAMO5_SEGUNDOS;
                 } else if (importe >= precioTramo4) {
                     IO.println("Su tramo de tiempo es el número 4");
+                    segundosTicket = TRAMO4_SEGUNDOS;
                 } else if (importe >= precioTramo3) {
                     IO.println("Su tramo de tiempo es el número 3");
+                    segundosTicket = TRAMO3_SEGUNDOS;
                 } else if (importe >= precioTramo2) {
                     IO.println("Su tramo de tiempo es el número 2");
+                    segundosTicket = TRAMO2_SEGUNDOS;
                 } else if (importe >= precioTramo1) {
                     IO.println("Su tramo de tiempo es el número 1");
-                } else IO.println("Importe insuficiente");
-            case 2:
+                    segundosTicket = TRAMO1_SEGUNDOS;
+                } else{
+                    IO.println("Importe insuficiente");
+                    segundosTicket = 0;
+                }
+            }
+            case 2 ->{
                 IO.println("Has elegido anular una multa");
-            case 3:
+            }
+            case 3 -> {
                 LocalDateTime ahora = LocalDateTime.now();
                 LocalDateTime fin = ahora.plusMinutes(89).plusSeconds(12);   // tramo de 01:29:12
                 int hora = ahora.getHour();
@@ -105,8 +115,8 @@ void main() {
                         01:29:12	1,25 €	        0,60 €
                         02:00:00	1,70 €	        0,80 €
                         """);
-
-            case 4:
+            }
+            case 4 ->{
                 // Menú de admin
                 IO.println();
                 do {
@@ -130,17 +140,16 @@ void main() {
                 if (op4 == 1) {
                 }
                 // Dinero ingresado por multas y multas anuladas
-                if (op4 == 1) {
+                if (op4 == 2) {
                 }
                 // Salir del programa
                 if (op4 == 3) {
-                    return;
+                    apagar = true;
                 }
-
-            default:
-                IO.println("Opción no permitida");
+            }
+            default -> IO.println("Opción no permitida");
         }
 
 
-    } while(opcion != 0);
+    } while(!apagar);
 }
