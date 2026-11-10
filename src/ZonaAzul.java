@@ -3,7 +3,7 @@ import java.time.temporal.ChronoUnit;
 void main() {
 
     //Variables tanto para opcion como constantes para precios y tiempo
-    int opcion, op4;
+    int opcion, op2, op4, opSimulacion, h;
     String usuarioAdmin, claveTeclado;
     final String CLAVE_ADMIN = "1234";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
@@ -13,6 +13,16 @@ void main() {
     final double TRAMO1_NO_RESIDENTES = 0.25, TRAMO2_NO_RESIDENTES = 0.45, TRAMO3_NO_RESIDENTES = 0.85,
     TRAMO4_NO_RESIDENTES = 1.25, TRAMO5_NO_RESIDENTES = 1.70;
     boolean apagar = false;
+
+    /*
+     TODO. IGNORAR DE MOMENTO A NO SER Q VAYAS A TOCARLO, CAMBIA LO QUE QUIERAS DE AQUÍ, ES LO QUE TIENE CARLOS EN LA PAGINA
+     */
+    LocalDateTime ahora = LocalDateTime.now();
+    LocalTime horaActual = LocalTime.now().truncatedTo(ChronoUnit.SECONDS);
+    LocalDateTime fin = ahora.plusMinutes(89).plusSeconds(12);   // tramo de 01:29:12
+    int hora = ahora.getHour();
+    int diaSemana = ahora.getDayOfWeek().getValue();   // 1 = lunes … 7 = domingo
+    long minutosQueQuedan = ChronoUnit.MINUTES.between(ahora, fin);
 
     IO.println("""
              ________  _   _    _         _     ______   _ _    \s
@@ -26,6 +36,7 @@ void main() {
                     |_|  |_/_/   \\_\\_| \\_\\|_| \\___/|____/       \s
             """);
     IO.readln("Pulse enter para continuar...");
+
     for (int i = 0; i < 100; i++) {
         IO.println();
     }
@@ -35,11 +46,10 @@ void main() {
         IO.println("""
                 1. Obtener un ticket
                 2. Anular una multa
-                     2.1. Por exceder el tiempo permitido
-                     2.2. Por carecer de ticket
                 3. Consultar fecha y hora actual, tarifas y horarios
                 4. Menú de administrador""");
         opcion = Integer.parseInt(IO.readln("Indique a qué menú quiere entrar: "));
+        IO.println();
         //Aquí va el switch con el que nos movemos por el menú
         switch (opcion) {
             case 1 ->{
@@ -47,7 +57,23 @@ void main() {
                 int residente, segundosTicket;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
+
                 do {
+                    do {
+                        // Simulacion de un ticket
+                        IO.println("""
+                                Simulación de ticket y horarios
+                                -------------------------------
+                                1. Sí
+                                2. No
+                                """);
+                        opSimulacion = Integer.parseInt(IO.readln("Elige una opción: "));
+                        if (opSimulacion < 1 || opSimulacion > 2){
+                            IO.println("Opción no válida, vuelve a introducir");
+                        } else {
+                            IO.println("FUNCIONAA");
+                        }
+                    } while (opSimulacion == 1);
                     residente = Integer.parseInt(IO.readln("""
                         ¿Es usted residente?
                             1. Si, soy residente
@@ -56,53 +82,48 @@ void main() {
                         """));
                 } while (residente != 1 && residente != 2);
                 //Ternarios que comparan para darle valor a precioTramo para usar en el if
-                if (residente == 1) {
-                    precioTramo1 = TRAMO1_RESIDENTES;
-                    precioTramo2 = TRAMO2_RESIDENTES;
-                    precioTramo3 = TRAMO3_RESIDENTES;
-                    precioTramo4 = TRAMO4_RESIDENTES;
-                    precioTramo5 = TRAMO5_RESIDENTES;
-                    IO.println();
-                } else {
-                    precioTramo1 = TRAMO1_NO_RESIDENTES;
-                    precioTramo2 = TRAMO2_NO_RESIDENTES;
-                    precioTramo3 = TRAMO3_NO_RESIDENTES;
-                    precioTramo4 = TRAMO4_NO_RESIDENTES;
-                    precioTramo5 = TRAMO5_NO_RESIDENTES;
-                }
+                precioTramo1 = (residente == 1) ? TRAMO1_RESIDENTES : TRAMO1_NO_RESIDENTES;
+                precioTramo2 = (residente == 1) ? TRAMO2_RESIDENTES : TRAMO2_NO_RESIDENTES;
+                precioTramo3 = (residente == 1) ? TRAMO3_RESIDENTES : TRAMO3_NO_RESIDENTES;
+                precioTramo4 = (residente == 1) ? TRAMO4_RESIDENTES : TRAMO4_NO_RESIDENTES;
+                precioTramo5 = (residente == 1) ? TRAMO5_RESIDENTES : TRAMO5_NO_RESIDENTES;
                 importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
 
-                IO.println("Usted ha introducido: %.2f €".formatted(importe));
-                // if/else-if/else para eleccion de tramos de tiempo basados en el importe introducido
-                if (importe >= precioTramo5) {
-                    IO.println("Su tramo de tiempo es el número 5");
-                    segundosTicket = TRAMO5_SEGUNDOS;
-                } else if (importe >= precioTramo4) {
-                    IO.println("Su tramo de tiempo es el número 4");
-                    segundosTicket = TRAMO4_SEGUNDOS;
-                } else if (importe >= precioTramo3) {
-                    IO.println("Su tramo de tiempo es el número 3");
-                    segundosTicket = TRAMO3_SEGUNDOS;
-                } else if (importe >= precioTramo2) {
-                    IO.println("Su tramo de tiempo es el número 2");
-                    segundosTicket = TRAMO2_SEGUNDOS;
-                } else if (importe >= precioTramo1) {
-                    IO.println("Su tramo de tiempo es el número 1");
-                    segundosTicket = TRAMO1_SEGUNDOS;
-                } else{
-                    IO.println("Importe insuficiente");
-                    segundosTicket = 0;
-                }
+                // if/else-if/else para elección de tramos de tiempo basados en el importe introducido
+                // Bucle por si son 0 segundos y ha introducido menos de lo permitido que vuelva a preguntar
+                do {
+                    IO.println("Usted ha introducido: %.2f €".formatted(importe));
+                    if (importe >= precioTramo5) {
+                        IO.println("Su tramo de tiempo es el número 5");
+                        segundosTicket = TRAMO5_SEGUNDOS;
+                    } else if (importe >= precioTramo4) {
+                        IO.println("Su tramo de tiempo es el número 4");
+                        segundosTicket = TRAMO4_SEGUNDOS;
+                    } else if (importe >= precioTramo3) {
+                        IO.println("Su tramo de tiempo es el número 3");
+                        segundosTicket = TRAMO3_SEGUNDOS;
+                    } else if (importe >= precioTramo2) {
+                        IO.println("Su tramo de tiempo es el número 2");
+                        segundosTicket = TRAMO2_SEGUNDOS;
+                    } else if (importe >= precioTramo1) {
+                        IO.println("Su tramo de tiempo es el número 1");
+                        segundosTicket = TRAMO1_SEGUNDOS;
+                    } else {
+                        IO.println("Importe insuficiente");
+                        segundosTicket = 0;
+                        IO.println();
+                    }
+                } while (segundosTicket == 0);
             }
             case 2 ->{
-                IO.println("Has elegido anular una multa");
+                IO.println("""
+                        1. Por exceder el tiempo permitido
+                        2. Por carecer de ticket
+                        """);
+                op2 = Integer.parseInt(IO.readln("Introduzca una opción: "));
             }
             case 3 -> {
-                LocalDateTime ahora = LocalDateTime.now();
-                LocalDateTime fin = ahora.plusMinutes(89).plusSeconds(12);   // tramo de 01:29:12
-                int hora = ahora.getHour();
-                int diaSemana = ahora.getDayOfWeek().getValue();   // 1 = lunes … 7 = domingo
-                long minutosQueQuedan = ChronoUnit.MINUTES.between(ahora, fin);
+
 
                 IO.println("Fecha actual: %d".formatted(diaSemana));
                 IO.println("Hora actual: %d".formatted(hora));
@@ -144,6 +165,7 @@ void main() {
                 }
                 // Salir del programa
                 if (op4 == 3) {
+                    IO.println("Apagando el sistema...");
                     apagar = true;
                 }
             }
