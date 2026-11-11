@@ -54,26 +54,35 @@ void main() {
         switch (opcion) {
             case 1 ->{
                 //Variables para dar un valor a los tramos y compararlos en switch para dar tramo de tiempo
-                int residente, segundosTicket;
+                int residente, segundosTicket, diaSimulado = 0, mesSimulado = 0, horaSimulada = 0, minutoSimulado = 0;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
-                //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
-
+                LocalDateTime simulador;
+                //Aquí preguntamos si el usuario desea simular una fecha y hora, o en su defecto, quedarse con la actual
                 do {
-                    do {
-                        // Simulacion de un ticket
-                        IO.println("""
+                    // Simulacion de un ticket
+                    IO.println("""
                                 Simulación de ticket y horarios
                                 -------------------------------
                                 1. Sí
                                 2. No
                                 """);
-                        opSimulacion = Integer.parseInt(IO.readln("Elige una opción: "));
-                        if (opSimulacion < 1 || opSimulacion > 2){
-                            IO.println("Opción no válida, vuelve a introducir");
-                        } else {
-                            IO.println("FUNCIONAA");
-                        }
-                    } while (opSimulacion == 1);
+                    opSimulacion = Integer.parseInt(IO.readln("Elige una opción: "));
+                    if (opSimulacion < 1 || opSimulacion > 2){
+                        IO.println("Opción no válida, vuelve a introducir");
+                    }
+                } while (opSimulacion != 1 && opSimulacion != 2);
+                if(opSimulacion == 2){
+                    simulador = LocalDateTime.now(); //este es el "no"
+                }else{
+                    mesSimulado = Integer.parseInt(IO.readln("Ingrese el mes que desea simular (entre 1 y 12): "));
+                    diaSimulado = Integer.parseInt(IO.readln("Ingrese el dia que desea simular (entre 1 y 31): "));
+                    horaSimulada = Integer.parseInt(IO.readln("Ingrese la hora que desea simular (entre 1 y 24): "));
+                    minutoSimulado = Integer.parseInt(IO.readln("Ingrese el minuto que desea simular (entre 1 y 59): "));
+                    simulador = LocalDateTime.of(ahora.getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
+                }
+                IO.println("Fecha: %d/%d/%d %d:%02d".formatted(diaSimulado, mesSimulado, simulador.getYear() ,horaSimulada, minutoSimulado));
+                //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
+                do {
                     residente = Integer.parseInt(IO.readln("""
                         ¿Es usted residente?
                             1. Si, soy residente
@@ -81,17 +90,17 @@ void main() {
                         Escoja una opción para continuar:
                         """));
                 } while (residente != 1 && residente != 2);
+
                 //Ternarios que comparan para darle valor a precioTramo para usar en el if
                 precioTramo1 = (residente == 1) ? TRAMO1_RESIDENTES : TRAMO1_NO_RESIDENTES;
                 precioTramo2 = (residente == 1) ? TRAMO2_RESIDENTES : TRAMO2_NO_RESIDENTES;
                 precioTramo3 = (residente == 1) ? TRAMO3_RESIDENTES : TRAMO3_NO_RESIDENTES;
                 precioTramo4 = (residente == 1) ? TRAMO4_RESIDENTES : TRAMO4_NO_RESIDENTES;
                 precioTramo5 = (residente == 1) ? TRAMO5_RESIDENTES : TRAMO5_NO_RESIDENTES;
-                importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
-
                 // if/else-if/else para elección de tramos de tiempo basados en el importe introducido
                 // Bucle por si son 0 segundos y ha introducido menos de lo permitido que vuelva a preguntar
                 do {
+                    importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
                     IO.println("Usted ha introducido: %.2f €".formatted(importe));
                     if (importe >= precioTramo5) {
                         IO.println("Su tramo de tiempo es el número 5");
