@@ -123,7 +123,49 @@ void main() {
                         IO.println();
                     }
                 } while (segundosTicket == 0);
-            }
+                //ESTO COMPRUEBA LAS HORAS PARA IMPRIMIR EL TICKET. PENDIENTE DE REVISION
+                //Aquí calculamos la hora de fin
+                LocalDateTime tiempoActual = simulador;
+                int segundosRestantes = segundosTicket, hActual, mActual, minutosTotales;
+                boolean estaAbierto;
+
+                while (segundosRestantes > 0){
+                    tiempoActual = tiempoActual.plusSeconds(1);
+
+                    diaSemana = tiempoActual.getDayOfWeek().getValue();
+                    hActual = tiempoActual.getHour();
+                    mActual = tiempoActual.getMinute();
+
+                    //Calcular minutos totales de cada vuelta del bucle
+                    minutosTotales = hActual * 60 + mActual;
+                    estaAbierto = false;
+
+                    if (diaSemana >= 1 && diaSemana <= 5){
+                        //Mañana (9:00-14:00) -> 540 a 890 | Tarde (17:00-21:00) -> 1020 a 1260
+                        if ((minutosTotales >= 540 && minutosTotales < 840) || (minutosTotales >= 1020 && minutosTotales <1200)){
+                            estaAbierto = true;
+                        }
+                    } else if (diaSemana == 6) {
+                        //Sabado (9:00-14:00) -> 540 a 840
+                        if (minutosTotales >= 540 && minutosTotales < 840){
+                            estaAbierto = true;
+                        }
+                    }
+                    if (estaAbierto){
+                        segundosRestantes--;
+                    }
+                }
+                //Aquí mostramos el ticket
+                IO.print("""
+                    
+                    --- TICKET DE ESTACIONAMIENTO ---
+                    Emitido: %s
+                    Vence:   %s (%s)
+                    Importe: %.2f €
+                    ---------------------------------
+                    
+                    """.formatted(simulador, tiempoActual, tiempoActual.getDayOfWeek(), importe));
+            } //ESTO COMPRUEBA LAS HORAS PARA IMPRIMIR EL TICKET. PENDIENTE DE REVISION
             case 2 ->{
                 IO.println("""
                         1. Por exceder el tiempo permitido
