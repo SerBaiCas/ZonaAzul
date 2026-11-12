@@ -270,6 +270,17 @@ void main() {
                 }
                 // Dinero ingresado por multas y multas anuladas
                 if (op4 == 2) {
+                    IO.println("""
+                            -----------------------------------
+                            REPORTE DE MULTAS:
+                            -Dinero ingresado por multas: %.2f €
+                            -Multas anuladas: %d
+                            -----------------------------------
+                            """.formatted(acumuladorMultas, contMultasAnuladas));
+                    IO.readln("Pulse para continuar...");
+                    for (int i = 0; i < 100; i++) {
+                        IO.println();
+                    }
                 }
                 // Salir del programa
                 if (op4 == 3) {
