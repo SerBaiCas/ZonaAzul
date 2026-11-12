@@ -4,27 +4,17 @@ import java.time.temporal.ChronoUnit;
 void main() {
 
     //Variables tanto para opcion como constantes para precios y tiempo
-    int opcion, op2, op4, opSimulacion, h, contTickets = 0;
-    double acumuladorIngresos = 0;
+    int opcion, op2, op4, opSimulacion, h, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
+    double acumuladorIngresos = 0, ticketMulta = 0, acumuladorMultas = 0.0, importeMulta = 0.0;
     String usuarioAdmin, claveTeclado;
     final String CLAVE_ADMIN = "1234", USUARIO = "admin";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
             TRAMO5_SEGUNDOS = 7200;
     final double TRAMO1_RESIDENTES = 0.10, TRAMO2_RESIDENTES = 0.20, TRAMO3_RESIDENTES = 0.40, TRAMO4_RESIDENTES = 0.60,
-            TRAMO5_RESIDENTES = 0.80;
+            TRAMO5_RESIDENTES = 0.80, MULTA_EXCEDIDO = 3.00, MULTA_NO_TICKET = 6.00;
     final double TRAMO1_NO_RESIDENTES = 0.25, TRAMO2_NO_RESIDENTES = 0.45, TRAMO3_NO_RESIDENTES = 0.85,
             TRAMO4_NO_RESIDENTES = 1.25, TRAMO5_NO_RESIDENTES = 1.70;
     boolean apagar = false;
-
-    /*
-     TODO. IGNORAR DE MOMENTO A NO SER Q VAYAS A TOCARLO, CAMBIA LO QUE QUIERAS DE AQUÍ, ES LO QUE TIENE CARLOS EN LA PAGINA
-     */
-    LocalDateTime ahora = LocalDateTime.now();
-    LocalTime horaActual = LocalTime.now().truncatedTo(ChronoUnit.SECONDS);
-    LocalDateTime fin = ahora.plusMinutes(89).plusSeconds(12);   // tramo de 01:29:12
-    int hora = ahora.getHour();
-    int diaSemana = ahora.getDayOfWeek().getValue();   // 1 = lunes … 7 = domingo
-    long minutosQueQuedan = ChronoUnit.MINUTES.between(ahora, fin);
 
     IO.println("""
              ________  _   _    _         _     ______   _ _    \s
@@ -81,7 +71,7 @@ void main() {
                     diaSimulado = Integer.parseInt(IO.readln("Ingrese el dia que desea simular (entre 1 y 31): "));
                     horaSimulada = Integer.parseInt(IO.readln("Ingrese la hora que desea simular (entre 1 y 24): "));
                     minutoSimulado = Integer.parseInt(IO.readln("Ingrese el minuto que desea simular (entre 1 y 59): "));
-                    simulador = LocalDateTime.of(ahora.getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
+                    simulador = LocalDateTime.of(LocalDateTime.now().getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
                 }
                 IO.println("Fecha: %d/%d/%d %d:%02d".formatted(diaSimulado, mesSimulado, simulador.getYear(), horaSimulada, minutoSimulado));
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
@@ -105,7 +95,6 @@ void main() {
                 do {
                     importe = Double.parseDouble(IO.readln("Introduzca el importe: "));
                     IO.println("Usted ha introducido: %.2f €".formatted(importe));
-                    acumuladorIngresos += importe;
                     if (importe >= precioTramo5) {
                         IO.println("Su tramo de tiempo es el número 5");
                         segundosTicket = TRAMO5_SEGUNDOS;
@@ -127,10 +116,11 @@ void main() {
                         IO.println();
                     }
                 } while (segundosTicket == 0);
-                //ESTO COMPRUEBA LAS HORAS PARA IMPRIMIR EL TICKET. PENDIENTE DE REVISION
+                //Acumulamos el importe en una caja global
+                acumuladorIngresos += importe;
                 //Aquí calculamos la hora de fin
                 LocalDateTime tiempoActual = simulador;
-                int segundosRestantes = segundosTicket, hActual, mActual, minutosTotales;
+                int segundosRestantes = segundosTicket, hActual, mActual, minutosTotales, diaSemana = tiempoActual.getDayOfWeek().getValue();
                 boolean estaAbierto;
 
                 while (segundosRestantes > 0) {
@@ -161,7 +151,7 @@ void main() {
                 }
                 //Codificador y número del ticket
                 minutosEmision = (simulador.getHour()) * 60 + (simulador.getMinute());
-                numeroTicket = (minutosEmision + 28) * 12;
+                numeroTicket = (minutosEmision + simulador.getDayOfMonth() * 1440 + simulador.getMonthValue() * 1440 * 32 + 28) * 12;
                 //Aquí mostramos el ticket
                 IO.println("""
                         ------Ticket de estacionamiento--------
@@ -191,8 +181,38 @@ void main() {
                         2. Por carecer de ticket
                         """);
                 op2 = Integer.parseInt(IO.readln("Introduzca una opción: "));
+
+                if (op2 == 1 || op2 == 2) {
+                    // Pedimos el número de ticket para validarlo
+                    ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
+
+                    // Comprobamos si el ticket es real. Debe ser divisible entre 12
+                    if (ticketValidar % 12 == 0 && ticketValidar > 0) {
+                        importeMulta = switch (op2) {
+                            case 1 -> MULTA_EXCEDIDO;
+                            case 2 -> MULTA_NO_TICKET;
+                            default -> 0.0;
+                        };
+
+                        acumuladorMultas += importeMulta;
+                        contMultasAnuladas++;
+
+                        IO.println("Ticket validado correctamente");
+                        IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
+                    } else {
+                        IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
+                    }
+                } else {
+                    IO.println("Opción no válida.");
+                }
+
+                IO.readln("Pulse enter para continuar...");
+                for (int i = 0; i < 100; i++) {
+                    IO.println();
+                }
             }
             case 3 -> {
+                LocalDateTime ahoraCaso3 = LocalDateTime.now();
                 IO.println("""
                         ==================================================
                         Fecha actual: %02d/%02d/%d   |   Hora actual: %02d:%02d
@@ -215,8 +235,8 @@ void main() {
                         Sábado:           09:00 – 14:00
                         ==================================================
                         """.formatted(
-                        ahora.getDayOfMonth(), ahora.getMonthValue(), ahora.getYear(),
-                        horaActual.getHour(), horaActual.getMinute()));
+                        ahoraCaso3.getDayOfMonth(), ahoraCaso3.getMonthValue(), ahoraCaso3.getYear(),
+                        ahoraCaso3.getHour(), ahoraCaso3.getMinute()));
                 IO.readln("Pulse para continuar...");
                 for (int i = 0; i < 100; i++) {
                     IO.println();
