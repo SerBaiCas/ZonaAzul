@@ -54,7 +54,8 @@ void main() {
         switch (opcion) {
             case 1 ->{
                 //Variables para dar un valor a los tramos y compararlos en switch para dar tramo de tiempo
-                int residente, segundosTicket, diaSimulado = 0, mesSimulado = 0, horaSimulada = 0, minutoSimulado = 0;
+                int residente, segundosTicket, diaSimulado = 0, mesSimulado = 0, horaSimulada = 0, minutoSimulado = 0,
+                numeroTicket, minutosEmision;
                 double importe, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
                 LocalDateTime simulador;
                 //Aquí preguntamos si el usuario desea simular una fecha y hora, o en su defecto, quedarse con la actual
@@ -130,7 +131,6 @@ void main() {
                 boolean estaAbierto;
 
                 while (segundosRestantes > 0){
-                    tiempoActual = tiempoActual.plusSeconds(1);
 
                     diaSemana = tiempoActual.getDayOfWeek().getValue();
                     hActual = tiempoActual.getHour();
@@ -141,8 +141,8 @@ void main() {
                     estaAbierto = false;
 
                     if (diaSemana >= 1 && diaSemana <= 5){
-                        //Mañana (9:00-14:00) -> 540 a 890 | Tarde (17:00-21:00) -> 1020 a 1260
-                        if ((minutosTotales >= 540 && minutosTotales < 840) || (minutosTotales >= 1020 && minutosTotales <1200)){
+                        //Mañana (9:00-14:00) -> 540 a 840 | Tarde (17:00-21:00) -> 1020 a 1260
+                        if ((minutosTotales >= 540 && minutosTotales < 840) || (minutosTotales >= 1020 && minutosTotales <1260)){
                             estaAbierto = true;
                         }
                     } else if (diaSemana == 6) {
@@ -154,17 +154,28 @@ void main() {
                     if (estaAbierto){
                         segundosRestantes--;
                     }
+                    tiempoActual = tiempoActual.plusSeconds(1);
                 }
+                //Codificador y número del ticket
+                minutosEmision = (simulador.getHour()) * 60 + (simulador.getMinute());
+                numeroTicket = (minutosEmision + 28) * 12;
                 //Aquí mostramos el ticket
-                IO.print("""
-                    
-                    --- TICKET DE ESTACIONAMIENTO ---
-                    Emitido: %s
-                    Vence:   %s (%s)
+                IO.println("""
+                    ------Ticket de estacionamiento--------
+                            Ayuntamiento de Martos
+                    Estacionamiento regulado - Zona Azul
+                                Martos (Jaén)
+                    _______________________________________
+                    Emitido: %d/%d/%d
+                    Hora: %02d:%02d
+                    Vence a las: %02d:%02d
+                    Del día: %d/%d
                     Importe: %.2f €
-                    ---------------------------------
-                    
-                    """.formatted(simulador, tiempoActual, tiempoActual.getDayOfWeek(), importe));
+                    Número de ticket: %d
+                    _______________________________________
+                    """.formatted(simulador.getDayOfMonth(), simulador.getMonthValue(), simulador.getYear(),
+                        simulador.getHour(), simulador.getMinute(), tiempoActual.getHour(), tiempoActual.getMinute(),
+                        tiempoActual.getDayOfMonth(), tiempoActual.getMonthValue(), importe, numeroTicket));
             } //ESTO COMPRUEBA LAS HORAS PARA IMPRIMIR EL TICKET. PENDIENTE DE REVISION
             case 2 ->{
                 IO.println("""
