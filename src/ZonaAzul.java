@@ -146,7 +146,7 @@ void main() {
                             estaAbierto = true;
                         }
                     } else if (diaSemana == 6) {
-                        //Sabado (9:00-14:00) -> 540 a 840
+                        //Sábado (9:00-14:00) -> 540 a 840
                         if (minutosTotales >= 540 && minutosTotales < 840){
                             estaAbierto = true;
                         }
@@ -169,7 +169,7 @@ void main() {
                     Emitido: %d/%d/%d
                     Hora: %02d:%02d
                     Vence a las: %02d:%02d
-                    Del día: %d/%d
+                    Del día y mes: %d/%d
                     Importe: %.2f €
                     Número de ticket: %d
                     _______________________________________
