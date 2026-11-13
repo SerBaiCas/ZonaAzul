@@ -100,10 +100,10 @@ void main() {
                         } catch (NumberFormatException e) {
                             horaSimulada = -1;
                         }
-                        if(horaSimulada > 23 || horaSimulada < 0){
+                        if(horaSimulada < 9 || (horaSimulada >= 14 && horaSimulada < 17) || horaSimulada >= 21) {
                             IO.println("Hora no válida.");
                         }
-                    }while(horaSimulada > 23 || horaSimulada < 0);
+                    }while(horaSimulada < 9 || (horaSimulada >= 14 && horaSimulada < 17) || horaSimulada >= 21);
                     //Preguntamos minutos a simular
                     do{
                         try {
@@ -195,7 +195,7 @@ void main() {
                 }
                 //Codificador y número del ticket
                 minutosEmision = (simulador.getHour()) * 60 + (simulador.getMinute());
-                numeroTicket = (minutosEmision + simulador.getDayOfMonth() * 1440 + simulador.getMonthValue() * 1440 * 32 + 28) * 12;
+                numeroTicket = (minutosEmision + simulador.getDayOfMonth() * 1440 + simulador.getMonthValue() * 1440 * 32 + IDENTIF * 600000 + 28) * 12;
                 //Aquí mostramos el ticket
                 IO.println("""
                         ------Ticket de estacionamiento--------
@@ -240,8 +240,8 @@ void main() {
                             restoSinId = valorDescifrado % 600000 , mesLeido = restoSinId / 46080,
                             restoSinMes = restoSinId % 46080, diaLeido = restoSinMes / 1440;
                     // Comprobamos si el ticket es múltiplo de 12 y positivo, además de comprobar el identificador
-                    if (ticketValidar % 12 == 0 && ticketValidar > 0 && idLeido == IDENTIF && mesLeido >= 1 && mesLeido <= 12
-                            && diaLeido >= 1 && diaLeido <= 31){
+                    if (ticketValidar % 12 == 0 && ticketValidar > 0 && idLeido == IDENTIF && mesLeido >= 1 &&
+                            mesLeido <= 12 && diaLeido >= 1){
                         // Comprobamos si el ticket YA existe rodeado de guiones en nuestro String
                         if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
                             IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
@@ -255,15 +255,33 @@ void main() {
                             IO.println("Ticket validado correctamente");
                             IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
                         }
-
                     } else {
                         IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
                     }
                 } else if (op2 == 2) {
-                    importeMulta = MULTA_NO_TICKET;
-                    acumuladorMultas += importeMulta;
-                    contMultasAnuladas++;
-                    IO.println("Multa anulada con éxito. Importe abonado: %.2f €.".formatted(importeMulta));
+                    ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
+                    int valorDescifrado = (ticketValidar / 12) - 28, idLeido = valorDescifrado / 600000,
+                            restoSinId = valorDescifrado % 600000, mesLeido = restoSinId / 46080,
+                            restoSinMes = restoSinId % 46080, diaLeido = restoSinMes / 1440;
+                    // Comprobamos si el ticket es múltiplo de 12 y positivo, además de comprobar el identificador
+                    if (ticketValidar % 12 == 0 && ticketValidar > 0 && idLeido == IDENTIF && mesLeido >= 1 &&
+                            mesLeido <= 12 && diaLeido >= 1) {
+                        // Comprobamos si el ticket YA existe rodeado de guiones en nuestro String
+                        if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
+                            IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
+                        } else {
+                            importeMulta = MULTA_NO_TICKET;
+                            acumuladorMultas += importeMulta;
+                            contMultasAnuladas++;
+                            // Guardamos el ticket en el String para bloquearlo en el futuro
+                            ticketsAnulados += ticketValidar + "-";
+
+                            IO.println("Ticket validado correctamente");
+                            IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
+                        }
+                    } else {
+                        IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
+                    }
                 } else {
                     IO.println("Opción no válida.");
                 }
@@ -327,8 +345,12 @@ void main() {
                 op4 = Integer.parseInt(IO.readln("Introduzca una opción: "));
                 // Dinero ingresado en tickets y tickets generados
                 if (op4 == 1) {
-                    IO.println("Dinero ingresado: %.2f".formatted(acumuladorIngresos));
-                    IO.println("Tickets generados: %d".formatted(contTickets));
+                    IO.println("""
+                            ----------------------
+                            Dinero Ingresado: %.2f
+                            Tickets generados: %d
+                            ----------------------
+                            """.formatted(acumuladorIngresos, contTickets));
                     IO.readln("Pulse para continuar...");
                     for (int i = 0; i < 100; i++) {
                         IO.println();
