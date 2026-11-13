@@ -3,8 +3,8 @@ import java.time.LocalDateTime;
 void main() {
 
     //Variables tanto para opcion como constantes para precios y tiempo
-    int opcion, op2, op4, opSimulacion, h, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
-    double acumuladorIngresos = 0, ticketMulta = 0, acumuladorMultas = 0, importeMulta = 0;
+    int opcion, op2, op4, opSimulacion, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
+    double acumuladorIngresos = 0, ticketMulta = 0, acumuladorMultas = 0, importeMulta;
     String usuarioAdmin, claveTeclado, ticketsAnulados = "-";
     final String CLAVE_ADMIN = "1234", USUARIO = "admin";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
@@ -71,8 +71,12 @@ void main() {
                         diaSimulado = Integer.parseInt(IO.readln("Ingrese el dia que desea simular (entre 1 y 31): "));
                         horaSimulada = Integer.parseInt(IO.readln("Ingrese la hora que desea simular (entre 0 y 23): "));
                         minutoSimulado = Integer.parseInt(IO.readln("Ingrese el minuto que desea simular (entre 0 y 59): "));
+                        if (horaSimulada < 9 || (horaSimulada >= 14 && horaSimulada < 17) || horaSimulada >= 21) {
+                            IO.println("Hora fuera de horario, vuelta a introducirla correctamente");
+                            IO.println();
+                        }
                         simulador = LocalDateTime.of(LocalDateTime.now().getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
-                    } while (horaSimulada >= 21 || minutoSimulado >= 60);
+                    } while (horaSimulada < 9 || (horaSimulada >= 14 && horaSimulada < 17) || horaSimulada >= 21);
                 }
                 IO.println("Fecha: %d/%d/%d %d:%02d".formatted(diaSimulado, mesSimulado, simulador.getYear(), horaSimulada, minutoSimulado));
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
@@ -121,7 +125,7 @@ void main() {
                 acumuladorIngresos += importe;
                 //Aquí calculamos la hora de fin
                 LocalDateTime tiempoActual = simulador;
-                int segundosRestantes = segundosTicket, hActual, mActual, minutosTotales, diaSemana = tiempoActual.getDayOfWeek().getValue();
+                int segundosRestantes = segundosTicket, hActual, mActual, minutosTotales, diaSemana;
                 boolean estaAbierto;
 
                 while (segundosRestantes > 0) {
@@ -166,6 +170,13 @@ void main() {
                         Hora de vencimiento: %02d:%02d
                         Importe: %.2f €
                         Número de ticket: %d
+                        _______________________________________
+                           Excmo. Ayuntamiento de Martos
+                            Plaza de la Constitución, 1
+                               23600 Martos (Jaén)
+                                 CIF: P2306000D
+                               Telf: 953 21 00 00
+                                 www.martos.es
                         _______________________________________
                         """.formatted(simulador.getDayOfMonth(), simulador.getMonthValue(), simulador.getYear(),
                         simulador.getHour(), simulador.getMinute(), tiempoActual.getDayOfMonth(), tiempoActual.getMonthValue(),
@@ -257,6 +268,10 @@ void main() {
                     // Pedimos usuario y contraseña
                     usuarioAdmin = IO.readln("Introduzca el usuario: ");
                     claveTeclado = IO.readln("Introduzca la contraseña: ");
+                    if (!usuarioAdmin.equals(USUARIO) || !claveTeclado.equals(CLAVE_ADMIN)) {
+                        IO.println("Usuario o contraseña incorrectos, vuelva a introducirla porfavor");
+                        IO.println();
+                    }
                 } while (!usuarioAdmin.equals(USUARIO) || !claveTeclado.equals(CLAVE_ADMIN));
 
                 IO.println();
