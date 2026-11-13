@@ -5,8 +5,8 @@ void main() {
 
     //Variables tanto para opcion como constantes para precios y tiempo
     int opcion, op2, op4, opSimulacion, h, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
-    double acumuladorIngresos = 0, ticketMulta = 0, acumuladorMultas = 0.0, importeMulta = 0.0;
-    String usuarioAdmin, claveTeclado;
+    double acumuladorIngresos = 0, ticketMulta = 0, acumuladorMultas = 0, importeMulta = 0;
+    String usuarioAdmin, claveTeclado, ticketsAnulados = "-";
     final String CLAVE_ADMIN = "1234", USUARIO = "admin";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
             TRAMO5_SEGUNDOS = 7200;
@@ -169,6 +169,7 @@ void main() {
                         """.formatted(simulador.getDayOfMonth(), simulador.getMonthValue(), simulador.getYear(),
                         simulador.getHour(), simulador.getMinute(), tiempoActual.getDayOfMonth(), tiempoActual.getMonthValue(),
                         tiempoActual.getHour(), tiempoActual.getMinute(), importe, numeroTicket));
+                // Cuenta los tickets cada vez que se saca uno
                 contTickets++;
                 IO.readln("Pulse enter para continuar...");
                 for (int i = 0; i < 100; i++) {
@@ -183,22 +184,27 @@ void main() {
                 op2 = Integer.parseInt(IO.readln("Introduzca una opción: "));
 
                 if (op2 == 1 || op2 == 2) {
-                    // Pedimos el número de ticket para validarlo
                     ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
-
-                    // Comprobamos si el ticket es real. Debe ser divisible entre 12
+                    // Comprobamos si el ticket es múltiplo de 12 y positivo
                     if (ticketValidar % 12 == 0 && ticketValidar > 0) {
-                        importeMulta = switch (op2) {
-                            case 1 -> MULTA_EXCEDIDO;
-                            case 2 -> MULTA_NO_TICKET;
-                            default -> 0.0;
-                        };
+                        // Comprobamos si el ticket YA existe rodeado de guiones en nuestro String
+                        if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
+                            IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
+                        } else {
+                            importeMulta = switch (op2) {
+                                case 1 -> MULTA_EXCEDIDO;
+                                case 2 -> MULTA_NO_TICKET;
+                                default -> 0.0;
+                            };
+                            acumuladorMultas += importeMulta;
+                            contMultasAnuladas++;
+                            // Guardamos el ticket en el String para bloquearlo en el futuro
+                            ticketsAnulados += ticketValidar + "-";
 
-                        acumuladorMultas += importeMulta;
-                        contMultasAnuladas++;
+                            IO.println("Ticket validado correctamente");
+                            IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
+                        }
 
-                        IO.println("Ticket validado correctamente");
-                        IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
                     } else {
                         IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
                     }
@@ -212,6 +218,7 @@ void main() {
                 }
             }
             case 3 -> {
+                // Información de fecha, hora, tarifas y horarios
                 LocalDateTime ahoraCaso3 = LocalDateTime.now();
                 IO.println("""
                         ==================================================
