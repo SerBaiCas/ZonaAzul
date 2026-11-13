@@ -1,5 +1,4 @@
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 void main() {
 
@@ -67,11 +66,13 @@ void main() {
                 if (opSimulacion == 2) {
                     simulador = LocalDateTime.now(); //este es el "no"
                 } else {
-                    mesSimulado = Integer.parseInt(IO.readln("Ingrese el mes que desea simular (entre 1 y 12): "));
-                    diaSimulado = Integer.parseInt(IO.readln("Ingrese el dia que desea simular (entre 1 y 31): "));
-                    horaSimulada = Integer.parseInt(IO.readln("Ingrese la hora que desea simular (entre 1 y 24): "));
-                    minutoSimulado = Integer.parseInt(IO.readln("Ingrese el minuto que desea simular (entre 1 y 59): "));
-                    simulador = LocalDateTime.of(LocalDateTime.now().getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
+                    do {
+                        mesSimulado = Integer.parseInt(IO.readln("Ingrese el mes que desea simular (entre 1 y 12): "));
+                        diaSimulado = Integer.parseInt(IO.readln("Ingrese el dia que desea simular (entre 1 y 31): "));
+                        horaSimulada = Integer.parseInt(IO.readln("Ingrese la hora que desea simular (entre 0 y 23): "));
+                        minutoSimulado = Integer.parseInt(IO.readln("Ingrese el minuto que desea simular (entre 0 y 59): "));
+                        simulador = LocalDateTime.of(LocalDateTime.now().getYear(), mesSimulado, diaSimulado, horaSimulada, minutoSimulado); //este es el "si"
+                    } while (horaSimulada >= 21 || minutoSimulado >= 60);
                 }
                 IO.println("Fecha: %d/%d/%d %d:%02d".formatted(diaSimulado, mesSimulado, simulador.getYear(), horaSimulada, minutoSimulado));
                 //Aquí preguntamos si es residente o no, para después con un ternario tener claro que precio dar
@@ -187,7 +188,7 @@ void main() {
                     ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
                     // Comprobamos si el ticket es múltiplo de 12 y positivo
                     if (ticketValidar % 12 == 0 && ticketValidar > 0) {
-                        // Comprobamos si el ticket YA existe rodeado de guiones en nuestro String
+                        // Comprobamos si el ticket existe rodeado de guiones en nuestro String
                         if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
                             IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
                         } else {
