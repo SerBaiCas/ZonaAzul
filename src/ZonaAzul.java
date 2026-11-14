@@ -3,8 +3,8 @@ import java.time.LocalDateTime;
 void main() {
 
     //Variables tanto para opcion como constantes para precios y tiempo
-    int opcion, op2, op4 = 0, opSimulacion, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
-    double acumuladorIngresos = 0, acumuladorMultas = 0, importeMulta = 0.0;
+    int opcion, op2, op4, opSimulacion, contTickets = 0, contMultasAnuladas = 0, ticketValidar;
+    double acumuladorIngresos = 0, acumuladorMultas = 0, importeMulta;
     String usuarioAdmin, claveTeclado, ticketsAnulados = "-";
     final String CLAVE_ADMIN = "1234", USUARIO = "admin";
     final int TRAMO1_SEGUNDOS = 900, TRAMO2_SEGUNDOS = 1790, TRAMO3_SEGUNDOS = 3571, TRAMO4_SEGUNDOS = 5352,
@@ -256,6 +256,7 @@ void main() {
                         op2 = Integer.parseInt(IO.readln("""
                                 1. Por exceder el tiempo permitido
                                 2. Por carecer de ticket
+                                Introduce una opción:
                                 """));
                     } catch (NumberFormatException e) {
                         op2 = -1;
@@ -265,13 +266,12 @@ void main() {
                     }
                 } while (op2 != 1 && op2 != 2);
 
+                try {
+                    ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
+                } catch (NumberFormatException e) {
+                    ticketValidar = -1; // Valor no válido que fallará la validación matemática
+                }// Valor no válido que fallará la validación matemática
                 if (op2 == 1) {
-                    try {
-                        ticketValidar = Integer.parseInt(IO.readln("Introduzca el número de ticket de la multa: "));
-                    } catch (NumberFormatException e) {
-                        ticketValidar = -1; // Valor no válido que fallará la validación matemática
-                    }
-
                     int valorDescifrado = (ticketValidar / 12) - 28,
                             idLeido = valorDescifrado / 600000,
                             restoSinId = valorDescifrado % 600000,
@@ -282,7 +282,7 @@ void main() {
                     // Comprobamos si el ticket es múltiplo de 12 y positivo, además de comprobar el identificador
                     if (ticketValidar % 12 == 0 && ticketValidar > 0 && idLeido == IDENTIF && mesLeido >= 1 &&
                             mesLeido <= 12 && diaLeido >= 1) {
-                        // Comprobamos si el ticket YA existe en nuestro String de bloqueados
+                        // Comprobamos si el ticket ya existe en nuestro String de bloqueados
                         if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
                             IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
                         } else {
@@ -292,24 +292,41 @@ void main() {
                             multaAnulada = true;
                             // Guardamos el ticket en el String para bloquearlo en el futuro
                             ticketsAnulados += ticketValidar + "-";
-
                             IO.println("¡Ticket validado correctamente!");
                             IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
                         }
                     } else {
                         IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
                     }
-                } else if (op2 == 2) {
-                    importeMulta = MULTA_NO_TICKET;
-                    acumuladorMultas += importeMulta;
-                    contMultasAnuladas++;
-                    multaAnulada = true;
-
-                    LocalDateTime momentoMulta = LocalDateTime.now();
-                    int minutosMulta = (momentoMulta.getHour() * 60) + momentoMulta.getMinute();
-                    numeroReferencia = (contMultasAnuladas * 31 + minutosMulta) * 11;
-
-                    IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
+                } else {
+                    int valorDescifrado = (ticketValidar / 12) - 28,
+                            idLeido = valorDescifrado / 600000,
+                            restoSinId = valorDescifrado % 600000,
+                            mesLeido = restoSinId / 46080,
+                            restoSinMes = restoSinId % 46080,
+                            diaLeido = restoSinMes / 1440;
+                    // Comprobamos si el ticket es múltiplo de 12 y positivo, además de comprobar el identificador
+                    if (ticketValidar % 12 == 0 && ticketValidar > 0 && idLeido == IDENTIF && mesLeido >= 1 &&
+                            mesLeido <= 12 && diaLeido >= 1) {
+                        // Comprobamos si el ticket ya existe en nuestro String de bloqueados
+                        if (ticketsAnulados.contains("-" + ticketValidar + "-")) {
+                            IO.println("Error: Este ticket ya ha sido utilizado para anular una multa.");
+                        } else {
+                            importeMulta = MULTA_NO_TICKET;
+                            acumuladorMultas += importeMulta;
+                            contMultasAnuladas++;
+                            multaAnulada = true;
+                            // Guardamos el ticket en el String para bloquearlo en el futuro
+                            ticketsAnulados += ticketValidar + "-";
+                            LocalDateTime momentoMulta = LocalDateTime.now();
+                            int minutosMulta = (momentoMulta.getHour() * 60) + momentoMulta.getMinute();
+                            numeroReferencia = (contMultasAnuladas * 31 + minutosMulta) * 11;
+                            IO.println("¡Ticket validado correctamente!");
+                            IO.println("Multa anulada con éxito. Importe abonado: %.2f €".formatted(importeMulta));
+                        }
+                    } else {
+                        IO.println("Error: El número de ticket no es válido o no pertenece a este sistema.");
+                    }
                 }
 
                 // Generación del comprobante / número de referencia si la multa se anuló con éxito
@@ -392,7 +409,7 @@ void main() {
                          2. Dinero ingresado por multas y multas anuladas
                          3. Apagar el software
                 
-                         Introduzca una opción: """));
+                         Introduzca una opción:"""));
 
                         if (op4 < 1 || op4 > 3) {
                             IO.println("Opción no válida.");
@@ -420,8 +437,8 @@ void main() {
                     IO.println("""
                             -----------------------------------
                             REPORTE DE MULTAS:
-                            -Dinero ingresado por multas: %.2f €
-                            -Multas anuladas: %d
+                            Dinero ingresado por multas: %.2f €
+                            Multas anuladas: %d
                             -----------------------------------
                             """.formatted(acumuladorMultas, contMultasAnuladas));
                     IO.readln("Pulse para continuar...");
@@ -437,7 +454,5 @@ void main() {
             }
             default -> IO.println("Opción no permitida");
         }
-
-
     } while (!apagar);
 }
